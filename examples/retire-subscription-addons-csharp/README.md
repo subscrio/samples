@@ -1,10 +1,8 @@
-# Retire a subscription add-on while preserving existing access in C#
+# Retire a C# subscription add-on without removing existing access
 
-CurtainPass stops selling its old two-lane scanning pack. A theatre that already bought two packs still expects five lanes to work: one from the venue plan and four from the old purchase. Removing the contribution would turn catalog cleanup into an access outage.
+`ArchiveAddonAsync` stops new subscriptions from attaching an add-on. Existing subscriptions keep the add-on's feature value until you explicitly call `DetachAddonAsync`.
 
-In this guide we will retire a subscription add-on in C#, preserve an existing venue's capacity, and reject a new purchase of the archived package.
-
-Article status: unpublished draft. This sample uses the released package and was verified locally; publication and remote CI for this revision are pending.
+This .NET 10 example shows a plan that grants one scanning lane and an add-on that contributes two lanes per unit. The customer has two units, so Subscrio's customer-level feature check returns five. The sample demonstrates archive, new-attachment rejection, explicit detach, and the protection against deleting an add-on that still has attachment history.
 
 ## Prerequisites
 
@@ -22,8 +20,7 @@ dotnet restore --locked-mode
 dotnet run --no-restore
 ```
 
-
-## Verified output
+## Expected output
 
 ```text
 Existing venue before retirement: 5
@@ -35,10 +32,8 @@ Delete with history rejected: true
 PASS: CurtainPass behavior verified.
 ```
 
-Catalog retirement leaves the existing venue at five lanes and blocks the attempted new purchase. Explicitly detaching the existing purchase reduces that venue to one lane. The final deletion attempt is rejected because attachment history still refers to the package.
+The program asserts these results and exits with an error if one differs. Archiving leaves the existing venue at five lanes and blocks the attempted new attachment. Explicitly detaching the existing purchase removes its four-lane contribution, leaving the plan's one lane. Deletion is rejected while attachment history exists.
 
-## Reruns and responsibilities
+## Responsibilities
 
-Every run creates a uniquely named disposable database. Cleanup checks the generated name and drops only that database after the client closes. Run the same command again to repeat the checks without catalog collisions. Assertions terminate the process on an incorrect result.
-
-The sample teaches entitlement state and the application decisions shown above. Creating a billing cycle or subscription does not collect payment. External work and payment-provider integration remain application responsibilities.
+The sample demonstrates how Subscrio calculates feature access from the plan and attached add-ons. Creating a billing cycle or subscription does not collect payment. Your application remains responsible for the payment-provider integration, the policy for ending a customer's access, and any refund or proration decisions.
