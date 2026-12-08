@@ -1,10 +1,8 @@
-# Handle subscription cancellation without ambiguous access rules in TypeScript
+# Keep TypeScript feature access consistent until a scheduled cancellation
 
-PairClass promises an instructor that cancellation stops the next renewal while the current course can continue until Friday. Two operations are involved: opening the live classroom and consuming a lesson allowance. A future cancellation date does not necessarily affect them in the same way.
+Subscrio records a scheduled `cancellationDate`, but feature checks and usage metering can apply different default subscription-resolution rules. This Node.js/TypeScript sample compares those paths, selects an explicit rule for classroom access, then moves an injected clock to the cancellation instant to show how access changes.
 
-In this guide we will compare those TypeScript operations, then configure an explicit classroom access policy that matches the promise. We will test before and at the cancellation timestamp.
-
-Article status: unpublished draft. This sample uses the released package and was verified locally; publication and remote CI for this revision are pending.
+The example uses a teaching product with a live-classroom toggle and a monthly lesson allowance. It demonstrates access decisions in Subscrio; it does not cancel a payment-provider contract or perform a lesson.
 
 ## Prerequisites
 
@@ -23,7 +21,7 @@ npm test
 ```
 
 
-## Verified output
+## Expected output
 
 ```text
 Default classroom check: false
@@ -36,10 +34,10 @@ New lesson after cancellation: rejected
 PASS: PairClass behavior verified.
 ```
 
-With the explicit classroom policy, the instructor can keep teaching before the scheduled cancellation. At the timestamp, the classroom check and the metering access result are both false, and a new usage report is rejected. The hasAccess field describes eligibility; it is not a count of remaining lessons.
+With the explicit classroom policy, both the classroom check and the lesson meter allow use before the scheduled cancellation. At that instant, both access results are false and a new usage report is rejected. `hasAccess` describes eligibility; it is not a count of remaining lessons.
 
 ## Reruns and responsibilities
 
 Every run creates a uniquely named disposable database. Cleanup checks the generated name and drops only that database after the client closes. Run the same command again to repeat the checks without catalog collisions. Assertions terminate the process on an incorrect result.
 
-The sample teaches entitlement state and the application decisions shown above. Creating a billing cycle or subscription does not collect payment. External work and payment-provider integration remain application responsibilities.
+The sample demonstrates Subscrio's feature and usage access decisions. Creating a billing cycle or subscription does not collect payment. Your application remains responsible for payment-provider updates and for performing any protected work after an access check succeeds.
