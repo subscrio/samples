@@ -1,82 +1,102 @@
-using System.Text.Json;
 using Subscrio.Core.Application.DTOs;
-using Subscrio.Core.Application.Errors;
 using Subscrio.Core.Config;
 using Subscrio.Core.Domain.ValueObjects;
+
+const string productKey = "inspectroute";
+const string featureKey = "create-report";
+const string planKey = "inspector";
+const string billingCycleKey = "inspector-monthly";
+const string customerKey = "customer";
+const string subscriptionKey = "agreement";
+
 await using var database = new LocalDatabase();
 await database.CreateAsync();
 var clock = new DemoClock();
-using var app = new Subscrio.Core.Subscrio(new SubscrioConfig {
-    Database = new DatabaseConfig { ConnectionString = database.ConnectionString, DatabaseType = DatabaseType.SqlServer }, Clock = clock
+
+using var app = new Subscrio.Core.Subscrio(new SubscrioConfig
+{
+    Database = new DatabaseConfig
+    {
+        ConnectionString = database.ConnectionString,
+        DatabaseType = DatabaseType.SqlServer
+    },
+    Clock = clock
 });
+
 await app.InstallSchemaAsync();
-// Create the product
-await app.Products.CreateProductAsync(new("inspectroute", "InspectRoute"));
 
-// Define the feature
-await app.Features.CreateFeatureAsync(new("create-report", "create-report", "toggle", "false"));
+await app.Products.CreateProductAsync(new(productKey, "InspectRoute"));
+await app.Features.CreateFeatureAsync(new(featureKey, "Create report", "toggle", "false"));
 
-// Associate the feature
 await app.Products.AssociateFeatureAsync(
-    "inspectroute",
-    "create-report",
+    productKey,
+    featureKey,
     new FeatureResolutionOptions(SubscriptionRule: "most_generous"));
 
-// Create the plan
-await app.Plans.CreatePlanAsync(new("inspectroute", "inspector", "inspector"));
+await app.Plans.CreatePlanAsync(new(productKey, planKey, "Inspector"));
+await app.Plans.SetFeatureValueAsync(planKey, featureKey, "true");
 
-// Set the plan value
-await app.Plans.SetFeatureValueAsync("inspector", "create-report", "true");
-
-// Create the billing cycle
 await app.BillingCycles.CreateBillingCycleAsync(new(
-    "inspector",
-    "inspector-monthly",
+    planKey,
+    billingCycleKey,
     "Monthly",
     "months",
     DurationValue: 1));
 
-// Create the customer
-await app.Customers.CreateCustomerAsync(new("customer", "InspectRoute demo customer"));
+await app.Customers.CreateCustomerAsync(new(customerKey, "InspectRoute demo customer"));
+await app.Subscriptions.CreateSubscriptionAsync(new(
+    subscriptionKey,
+    customerKey,
+    billingCycleKey));
 
-// Assign the subscription
-await app.Subscriptions.CreateSubscriptionAsync(new("agreement", "customer", "inspector-monthly"));
-
-// Store the exact contract end
-var end = new DateTime(2030, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+var expirationDate = new DateTime(2030, 6, 15, 12, 0, 0, DateTimeKind.Utc);
 await app.Subscriptions.UpdateSubscriptionAsync(
-    "agreement",
-    new UpdateSubscriptionDto(ExpirationDate: end));
-var existingReports = new[] { "inspection-104.pdf" };
+    subscriptionKey,
+    new UpdateSubscriptionDto(ExpirationDate: expirationDate));
 
-// Test the last eligible instant
-clock.UtcNow = end.AddMilliseconds(-1);
-var canCreateBeforeExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync("customer", "inspectroute", "create-report");
-if (!Equals(canCreateBeforeExpiration, true))
-    throw new InvalidOperationException("Before expiry" + " did not match the expected result.");
-Console.WriteLine("Before expiry" + ": " + JsonSerializer.Serialize(canCreateBeforeExpiration));
+clock.UtcNow = expirationDate.AddMilliseconds(-1);
+var beforeExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync(
+    customerKey,
+    productKey,
+    featureKey);
+if (beforeExpiration != true)
+    throw new InvalidOperationException("Access should be enabled before expiration.");
+Console.WriteLine($"One millisecond before expiration: {beforeExpiration}");
 
-// Test equality and the next instant
-clock.UtcNow = end;
-var canCreateAtExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync("customer", "inspectroute", "create-report");
-if (!Equals(canCreateAtExpiration, false))
-    throw new InvalidOperationException("At expiry" + " did not match the expected result.");
-Console.WriteLine("At expiry" + ": " + JsonSerializer.Serialize(canCreateAtExpiration));
-clock.UtcNow = end.AddMilliseconds(1);
-var canCreateAfterExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync("customer", "inspectroute", "create-report");
-if (!Equals(canCreateAfterExpiration, false))
-    throw new InvalidOperationException("After expiry" + " did not match the expected result.");
-Console.WriteLine("After expiry" + ": " + JsonSerializer.Serialize(canCreateAfterExpiration));
-var retainedReportCount = existingReports.Length;
-if (!Equals(retainedReportCount, 1))
-    throw new InvalidOperationException("Archived reports retained" + " did not match the expected result.");
-Console.WriteLine("Archived reports retained" + ": " + JsonSerializer.Serialize(retainedReportCount));
-var configuredSubscriptionValue = await app.FeatureChecker.IsEnabledForSubscriptionAsync("agreement", "create-report");
-if (!Equals(configuredSubscriptionValue, true))
-    throw new InvalidOperationException("Subscription value alone" + " did not match the expected result.");
-Console.WriteLine("Subscription value alone" + ": " + JsonSerializer.Serialize(configuredSubscriptionValue));
-Console.WriteLine("PASS: InspectRoute behavior verified.");
-public sealed class DemoClock : IClock {
+clock.UtcNow = expirationDate;
+var atExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync(
+    customerKey,
+    productKey,
+    featureKey);
+if (atExpiration != false)
+    throw new InvalidOperationException("Access should be disabled at expiration.");
+Console.WriteLine($"At expiration: {atExpiration}");
+
+clock.UtcNow = expirationDate.AddMilliseconds(1);
+var afterExpiration = await app.FeatureChecker.IsEnabledForCustomerAsync(
+    customerKey,
+    productKey,
+    featureKey);
+if (afterExpiration != false)
+    throw new InvalidOperationException("Access should remain disabled after expiration.");
+Console.WriteLine($"One millisecond after expiration: {afterExpiration}");
+
+var subscriptionValue = await app.FeatureChecker.IsEnabledForSubscriptionAsync(
+    subscriptionKey,
+    featureKey);
+if (subscriptionValue != true)
+    throw new InvalidOperationException("The subscription-level plan value should remain true.");
+Console.WriteLine($"Configured subscription value: {subscriptionValue}");
+
+Console.WriteLine("PASS: customer access ends at the configured expiration time.");
+
+public sealed class DemoClock : IClock
+{
     private DateTime? value;
-    public DateTime UtcNow { get => value ?? DateTime.UtcNow; set => this.value = value; }
+
+    public DateTime UtcNow
+    {
+        get => value ?? DateTime.UtcNow;
+        set => this.value = value;
+    }
 }

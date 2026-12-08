@@ -1,10 +1,10 @@
 # Test subscription access at expiration boundaries in C#
 
-InspectRoute is an app for inspection firms to prepare field reports. An InspectRoute customer's report-generation contract ends at noon. A request just before noon should pass; a request at noon should fail. Testing a whole day before and after the deadline can miss the equality bug that matters.
+Subscrio resolves whether a customer can use a feature from the customer's eligible subscriptions. The exact expiration instant matters: a check one millisecond before the deadline can pass, while a check at the deadline must fail. This sample fixes the clock and verifies both sides of that boundary in C#.
 
-In this guide we will test subscription expiration boundaries in C#. The customer's existing reports stay in application storage, while a separate entitlement controls creation of new reports.
+It also reads the feature value configured directly on the expired subscription. That value can remain `true`; it is not a customer-level decision about current access.
 
-Article status: unpublished draft. This sample uses the released package and was verified locally; publication and remote CI for this revision are pending.
+This sample targets .NET 10 and pins Subscrio.Core 0.5.1. It uses SQL Server Express LocalDB for a disposable database. The program checks access decisions only. It does not generate reports, test report persistence, collect payment, or process billing-provider webhooks.
 
 ## Prerequisites
 
@@ -23,21 +23,20 @@ dotnet run --no-restore
 ```
 
 
-## Verified output
+## Expected output
 
 ```text
-Before expiry: true
-At expiry: false
-After expiry: false
-Archived reports retained: 1
-Subscription value alone: true
-PASS: InspectRoute behavior verified.
+One millisecond before expiration: True
+At expiration: False
+One millisecond after expiration: False
+Configured subscription value: True
+PASS: customer access ends at the configured expiration time.
 ```
 
-The customer-level check changes from true to false exactly at expiration. The last subscription-level getter still returns true because it reads the value attached to that subscription rather than proving current customer eligibility. Use the customer-level decision when admitting a new report.
+The customer-level check changes from true to false exactly at expiration. The subscription-level getter still returns true because it reads the configured value on that subscription; it does not evaluate whether the customer is currently eligible to use the feature. Use the customer-level check at the point where the application admits the protected operation.
 
 ## Reruns and responsibilities
 
-Every run creates a uniquely named disposable database. Cleanup checks the generated name and drops only that database after the client closes. Run the same command again to repeat the checks without catalog collisions. Assertions terminate the process on an incorrect result.
+Every run creates a uniquely named disposable database. Cleanup validates the generated name before dropping that database after the client closes. Run the same command again to repeat the checks without catalog collisions. Assertions terminate the process on an incorrect result.
 
-The sample teaches entitlement state and the application decisions shown above. Creating a billing cycle or subscription does not collect payment. External work and payment-provider integration remain application responsibilities.
+The sample teaches entitlement state and the access decision shown above. Creating a billing cycle or subscription does not collect payment. Report storage and payment-provider integration remain application responsibilities.
