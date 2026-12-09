@@ -45,6 +45,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## More runnable examples
 
+- [Check paid feature access in Fastify](examples/fastify-feature-access). A typed Fastify plugin checks a Subscrio boolean feature before a route and reads a customer's numeric plan limit.
 - [Replace hardcoded plan checks in C#](examples/replace-hardcoded-plan-checks-csharp). A new plan name keeps its purchased CSV export access.
 - [Keep feature access stable when Stripe prices change](examples/stripe-price-id-feature-access). Two Stripe Price IDs map to one plan, while the Next.js and ASP.NET Core endpoints check the same feature key.
 - [Enforce feature access in TypeScript](examples/server-side-feature-gating-typescript). Direct HTTP requests receive the correct publication decision.

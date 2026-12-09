@@ -43,6 +43,16 @@
       "verifiedCommit": "b33e8dd241a349a4c3b4c3d500c5c38a8a049147"
     },
     {
+      "title": "Check paid feature access in Fastify with Subscrio",
+      "languages": [
+        "typescript"
+      ],
+      "path": "examples/fastify-feature-access",
+      "status": "ready",
+      "articleUrl": "https://subscrio.com/blog/fastify-paid-feature-access-subscrio/",
+      "verifiedCommit": null
+    },
+    {
       "title": "Enforce paid feature access on the server in TypeScript",
       "languages": [
         "typescript"
