@@ -50,7 +50,7 @@
       "path": "examples/fastify-feature-access",
       "status": "ready",
       "articleUrl": "https://subscrio.com/blog/fastify-paid-feature-access-subscrio/",
-      "verifiedCommit": null
+      "verifiedCommit": "32b80b4382132105103afe00ee97a8b3b2e3469f"
     },
     {
       "title": "Enforce paid feature access on the server in TypeScript",
