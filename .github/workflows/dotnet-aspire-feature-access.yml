@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore AspireSubscrio.sln --locked-mode --source https://api.nuget.org/v3/index.json
+      - run: dotnet restore AspireSubscrio.sln --force-evaluate --source https://api.nuget.org/v3/index.json
       - run: dotnet list AspireSubscrio.sln package --vulnerable --include-transitive
       - run: dotnet build AspireSubscrio.sln --no-restore
       - run: dotnet run --no-build --no-launch-profile --project AspireSubscrio.ApiService -- --verify
