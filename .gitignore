@@ -18,6 +18,7 @@ appsettings.Development.json
 **/coverage/
 **/TestResults/
 *.log
+_tools/
 
 # Editors and operating systems
 .vs/

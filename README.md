@@ -24,7 +24,7 @@ examples/
 
 These paths are reserved in the index and will be created as their samples are implemented. Each sample will include its own README, complete source, dependency declarations, configuration example, verification commands, and expected output. Samples must run from a clone of this repository without private workspace dependencies.
 
-There are 32 single-language article samples and one Stripe renewal article with both languages: 33 article folders and 34 runnable applications when the series is complete.
+There are 33 single-language article samples and one Stripe renewal article with both languages: 34 article folders and 35 runnable applications when the series is complete.
 
 ## Start here
 
@@ -50,6 +50,7 @@ MIT. See [LICENSE](LICENSE).
 - [Keep feature access stable when Stripe prices change](examples/stripe-price-id-feature-access). Two Stripe Price IDs map to one plan, while the Next.js and ASP.NET Core endpoints check the same feature key.
 - [Enforce feature access in TypeScript](examples/server-side-feature-gating-typescript). Direct HTTP requests receive the correct publication decision.
 - [Transition a C# trial to read-only access](examples/trial-to-free-subscriptions-csharp). An explicit lifecycle job replaces an expired trial.
+- [Add feature access to a .NET Aspire starter app](examples/aspire-feature-access). A Blazor app calls a protected API that checks a toggle, a numeric limit, and a customer-specific override.
 
 ## Quotas, credits, and purchases
 

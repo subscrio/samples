@@ -1,0 +1,40 @@
+name: Verify .NET Aspire feature access sample
+on:
+  push:
+    paths:
+      - 'examples/aspire-feature-access/**'
+      - '.github/workflows/dotnet-aspire-feature-access.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sample
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: sample
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: examples/aspire-feature-access
+    env:
+      ConnectionStrings__subscrio: Host=localhost;Port=5432;Database=sample;Username=sample;Password=local-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore AspireSubscrio.sln --locked-mode --source https://api.nuget.org/v3/index.json
+      - run: dotnet list AspireSubscrio.sln package --vulnerable --include-transitive
+      - run: dotnet build AspireSubscrio.sln --no-restore
+      - run: dotnet run --no-build --no-launch-profile --project AspireSubscrio.ApiService -- --verify
+      - name: Verify a repeat run
+        run: dotnet run --no-build --no-launch-profile --project AspireSubscrio.ApiService -- --verify

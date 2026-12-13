@@ -1,0 +1,49 @@
+@page "/"
+@rendermode InteractiveServer
+@inject FeatureAccessClient FeatureApi
+
+<PageTitle>Paid report access</PageTitle>
+
+<h1>Paid report access</h1>
+
+<p>The API decides whether this sample account can create a saved report. The customer selector is a local fixture, not authentication.</p>
+
+<label for="customer">Sample account</label>
+<select id="customer" @bind="customerKey">
+    <option value="starter-customer">Starter plan</option>
+    <option value="team-customer">Team plan with a customer-specific limit</option>
+    <option value="no-plan-customer">No subscription</option>
+</select>
+
+<button class="btn btn-primary" @onclick="CreateReport" disabled="busy">Create report</button>
+
+@if (!string.IsNullOrWhiteSpace(result))
+{
+    <p role="status">@result</p>
+}
+
+<p><strong>Production boundary:</strong> the API must obtain the customer key from trusted server-side identity and membership data. Hiding this button is only user-interface behavior.</p>
+
+@code {
+    private string customerKey = "team-customer";
+    private string? result;
+    private bool busy;
+
+    private async Task CreateReport()
+    {
+        busy = true;
+        try
+        {
+            var response = await FeatureApi.CreateReportAsync(customerKey);
+            result = response.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            result = $"The API could not be reached: {exception.Message}";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
