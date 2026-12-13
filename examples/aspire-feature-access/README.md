@@ -1,5 +1,7 @@
 # Add feature access to a .NET Aspire starter app
 
+Companion article: [Control paid features in a .NET Aspire app with Subscrio](https://subscrio.com/blog/control-paid-features-dotnet-aspire-subscrio/).
+
 This sample adds server-side Subscrio checks to the official C# Aspire starter. It shows one boolean capability, a numeric saved-report limit, a customer-specific limit override, and a Blazor page that calls the protected API. The page's customer selector is a development fixture, not authentication.
 
 ## Requirements
@@ -51,3 +53,4 @@ The fixed routes and identities are guarded by Development mode. A deployed appl
 ## Verification performed
 
 Generated from Microsoft's Aspire `aspire-starter` template with Aspire CLI 17.0.1. Verified on December 13, 2026 with .NET SDK 10.0.403, `Subscrio.Core` 0.5.1, and PostgreSQL 17. `dotnet build AspireSubscrio.sln --no-restore` completed with zero warnings. `dotnet run --no-build --no-launch-profile --project AspireSubscrio.ApiService -- --verify` passed the real HTTP checks against the existing local development database. Restore also passed `dotnet list AspireSubscrio.sln package --vulnerable --include-transitive` after pinning `System.Security.Cryptography.Pkcs` to patched version 9.0.21.
+

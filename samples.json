@@ -356,6 +356,16 @@
         "typescript": "b694ef1b7b1d117509bc109931cfcceda3673bc2",
         "csharp": "9b3a682c83667c4c9899e88ac4ddefed0b9be5ed"
       }
+    },
+    {
+      "title": "Control paid features in a .NET Aspire app with Subscrio",
+      "languages": [
+        "csharp"
+      ],
+      "path": "examples/aspire-feature-access",
+      "status": "ready",
+      "articleUrl": "https://subscrio.com/blog/control-paid-features-dotnet-aspire-subscrio/",
+      "verifiedCommit": "c279999c2ec970bdb809c13a750bbb5c611c75c1"
     }
   ]
 }
