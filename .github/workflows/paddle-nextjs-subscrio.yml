@@ -1,0 +1,30 @@
+name: Paddle Next.js Subscrio sample
+
+on:
+  pull_request:
+    paths:
+      - "examples/paddle-nextjs-feature-access/**"
+      - ".github/workflows/paddle-nextjs-subscrio.yml"
+  push:
+    branches: [main]
+    paths:
+      - "examples/paddle-nextjs-feature-access/**"
+      - ".github/workflows/paddle-nextjs-subscrio.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/paddle-nextjs-feature-access
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+          cache: npm
+          cache-dependency-path: examples/paddle-nextjs-feature-access/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev
