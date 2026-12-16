@@ -366,6 +366,16 @@
       "status": "ready",
       "articleUrl": "https://subscrio.com/blog/control-paid-features-dotnet-aspire-subscrio/",
       "verifiedCommit": "c279999c2ec970bdb809c13a750bbb5c611c75c1"
+    },
+    {
+      "title": "Control paid features in a JetBrains plugin with Subscrio",
+      "languages": [
+        "typescript"
+      ],
+      "path": "examples/jetbrains-plugin-feature-access",
+      "status": "ready",
+      "articleUrl": "https://subscrio.com/blog/jetbrains-plugin-feature-access-subscrio/",
+      "verifiedCommit": null
     }
   ]
-}
+}\n
