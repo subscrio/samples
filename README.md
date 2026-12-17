@@ -51,9 +51,10 @@ MIT. See [LICENSE](LICENSE).
 - [Enforce feature access in TypeScript](examples/server-side-feature-gating-typescript). Direct HTTP requests receive the correct publication decision.
 - [Transition a C# trial to read-only access](examples/trial-to-free-subscriptions-csharp). An explicit lifecycle job replaces an expired trial.
 - [Add feature access to a .NET Aspire starter app](examples/aspire-feature-access). A Blazor app calls a protected API that checks a toggle, a numeric limit, and a customer-specific override.
+- [Add plan features and report limits to Vercel Academy's subscription store](examples/vercel-subscription-store-feature-access). A server-side TypeScript helper checks the Subscrio feature and numeric allowance before reserving usage.
 
 ## Quotas, credits, and purchases
 
 The ready entries in [samples.json](samples.json) now include monthly quotas, billing-period metering, monthly credit grants, shared wallets, timed overrides, subscription composition, whole-app one-time purchases, and prepaid jobs. Each points to its dedicated runnable folder.
 
-The [Stripe renewal examples](examples/stripe-subscription-renewals) include passing C# and TypeScript runners with sandbox lifecycle fixtures. All 17 website article examples are available, including [scheduled activation](examples/scheduled-subscription-activation-typescript), [feature bundles](examples/subscription-feature-bundles-typescript), and [capacity packs](examples/subscription-capacity-packs-csharp).
+The [Stripe renewal examples](examples/stripe-subscription-renewals) include passing C# and TypeScript runners with sandbox lifecycle fixtures. The website article examples include [scheduled activation](examples/scheduled-subscription-activation-typescript), [feature bundles](examples/subscription-feature-bundles-typescript), and [capacity packs](examples/subscription-capacity-packs-csharp).

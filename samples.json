@@ -376,6 +376,16 @@
       "status": "ready",
       "articleUrl": "https://subscrio.com/blog/jetbrains-plugin-feature-access-subscrio/",
       "verifiedCommit": null
+    },
+    {
+      "title": "Add plan features and report limits to Vercel Academy's subscription store",
+      "languages": [
+        "typescript"
+      ],
+      "path": "examples/vercel-subscription-store-feature-access",
+      "status": "ready",
+      "articleUrl": "https://subscrio.com/blog/vercel-subscription-store-subscrio-feature-access/",
+      "verifiedCommit": "b9ed5a286dae06bdb6a57f5182b9b6baf6c47662"
     }
   ]
 }\n
