@@ -1,6 +1,6 @@
 # Wasp Open SaaS feature-access sample
 
-A runnable TypeScript sample for the server-side entitlement boundary used by Open SaaS. It tests the decision and operation logic with a fake feature reader; it does not start Wasp, Stripe, or a Subscrio database.
+A runnable TypeScript sample for the server-side entitlement boundary used by Open SaaS. It tests the decision and operation logic with a fake feature reader and a sequential event-store fake; it does not start Wasp, Stripe, or a Subscrio database.
 
 ## Requirements and checks
 
@@ -38,15 +38,7 @@ Create the Subscrio client once in server-only code. Set SUBSCRIO_DATABASE_URL t
 
 ## Billing boundary
 
-Keep Open SaaS as the payment and customer-portal layer. After its verified payment event handling confirms a subscription or one-time purchase, project the result into the Subscrio customer and plan/feature values through one idempotent server-side sync path. Deduplicate provider events in your application store; do not trust client callbacks. A one-time purchase may change a customer-specific feature value or allowance, but the application's durable usage counter remains its responsibility.
+Keep Open SaaS as the payment and customer-portal layer. Only call the projection helper after the chosen provider has verified its webhook signature. The event store contract must atomically deduplicate provider event IDs and reject snapshots older than the newest applied state. Implement that contract with a durable transaction or equivalent concurrency control in the host app; the sequential fake in this sample is only for tests.
 
-This sample deliberately does not implement an Open SaaS payment webhook or claim provider synchronization has been tested. Provider lifecycle and retries depend on the chosen payment processor and should be covered by the app's webhook tests.
-
-## What is covered
-
-- unauthenticated operation fails before feature lookup;
-- boolean feature allow and deny use authenticated customer context;
-- numeric allowance is checked before a report is created;
-- an individual customer override is exercised;
-- the sample uses an in-memory store, not a database-safe atomic quota reservation.
+The helper is provider-neutral and does not implement an Open SaaS webhook, provider signature validation, or database transaction. Tests cover a repeated event and a stale event so the same verified snapshot cannot apply twice or roll access backward. A one-time purchase still needs a separate verified, idempotent grant; do not turn it into a recurring subscription. A consumable credit balance remains application-owned.
 
