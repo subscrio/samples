@@ -1,0 +1,6 @@
+﻿global using clean_architecture_feature_access.Domain.Common;
+global using clean_architecture_feature_access.Domain.Entities;
+global using clean_architecture_feature_access.Domain.Enums;
+global using clean_architecture_feature_access.Domain.Events;
+global using clean_architecture_feature_access.Domain.Exceptions;
+global using clean_architecture_feature_access.Domain.ValueObjects;

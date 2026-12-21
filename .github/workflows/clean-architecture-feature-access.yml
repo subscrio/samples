@@ -1,0 +1,28 @@
+name: Verify Clean Architecture Subscrio feature access sample
+on:
+  push:
+    paths:
+      - 'examples/clean-architecture-feature-access/**'
+      - '.github/workflows/clean-architecture-feature-access.yml'
+  pull_request:
+    paths:
+      - 'examples/clean-architecture-feature-access/**'
+      - '.github/workflows/clean-architecture-feature-access.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/clean-architecture-feature-access
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore clean-architecture-feature-access.slnx --force-evaluate --source https://api.nuget.org/v3/index.json
+      - run: dotnet list clean-architecture-feature-access.slnx package --vulnerable --include-transitive
+      - run: dotnet build clean-architecture-feature-access.slnx --no-restore --configuration Release
+      - run: dotnet test tests/Application.UnitTests/Application.UnitTests.csproj --no-build --no-restore --configuration Release
