@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SubscrioMaui.Client.MainPage"
+             Title="Report access">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="18">
+            <Label Text="Create a report"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="The API checks the signed-in customer server-side before creating data."
+                   FontSize="16" />
+            <Entry x:Name="TitleEntry" Text="Quarterly report" Placeholder="Report title" />
+            <Button x:Name="CreateButton" Text="Create report" Clicked="OnCreateClicked" />
+            <Label x:Name="StatusLabel" Text="Sign in with your identity provider to request a bearer token." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

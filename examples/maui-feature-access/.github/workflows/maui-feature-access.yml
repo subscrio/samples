@@ -1,0 +1,24 @@
+name: Verify MAUI feature access sample
+on:
+  push:
+    paths:
+      - "examples/maui-feature-access/**"
+      - ".github/workflows/maui-feature-access.yml"
+  pull_request:
+    paths:
+      - "examples/maui-feature-access/**"
+      - ".github/workflows/maui-feature-access.yml"
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+      - name: Test API feature access
+        run: dotnet test examples/maui-feature-access/tests/SubscrioMaui.Api.Tests.csproj --verbosity minimal
+      - name: Build Windows MAUI client
+        run: dotnet build examples/maui-feature-access/client/SubscrioMaui.Client.csproj --framework net10.0-windows10.0.19041.0 --verbosity minimal
