@@ -1,0 +1,25 @@
+name: Verify ASP.NET Core authorization policy sample
+on:
+  push:
+    paths:
+      - 'examples/aspnet-authorization-policies/**'
+      - '.github/workflows/aspnet-authorization-policies.yml'
+  pull_request:
+    paths:
+      - 'examples/aspnet-authorization-policies/**'
+      - '.github/workflows/aspnet-authorization-policies.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/aspnet-authorization-policies
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run -- --verify
