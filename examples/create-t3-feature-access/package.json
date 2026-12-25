@@ -1,0 +1,24 @@
+{
+  "name": "create-t3-subscrio-feature-access",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "npm run check && tsx --test test/*.test.ts",
+    "demo": "tsx src/demo.ts"
+  },
+  "dependencies": {
+    "@trpc/server": "11.37.2",
+    "subscrio": "0.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.15",
+    "tsx": "4.23.12",
+    "typescript": "6.0.2"
+  }
+}
